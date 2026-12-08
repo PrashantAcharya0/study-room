@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Room</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!-- Comic Neue: Comic Sans look-alike for phones. Outfit: font for the timer numbers -->
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:ital,wght@0,400;0,700;1,400;1,700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="clock"></div>
+<div id="doneMsg">Time's up!</div>
+<div id="toast" role="status"><span id="toastMsg"></span><button id="undoBtn" type="button"><i data-lucide="undo-2"></i><span>Undo</span></button></div>
+
+<main>
+  <div>
+    <div class="row modes" style="justify-content:center">
+      <button data-mode="focus" class="on">Focus</button>
+      <button data-mode="short">Short break</button>
+      <button data-mode="long">Long break</button>
+    </div>
+    <div id="time">25:00</div>
+    <div id="task"></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="row" style="justify-content:center">
+      <button class="big on" id="startBtn">Start</button>
+      <button id="resetBtn" class="ib" type="button" title="Reset" aria-label="Reset"><i data-lucide="rotate-ccw"></i><span class="lbl">Reset</span></button>
+      <button id="skipBtn" class="ib" type="button" title="Skip to next" aria-label="Skip to next"><i data-lucide="skip-forward"></i><span class="lbl">Skip to next</span></button>
+    </div>
+    <div class="small" id="count"></div>
+  </div>
+</main>
+
+<!-- panels -->
+<section class="panel left" id="p-music">
+  <h2>Music <button data-close class="ib" type="button" title="Close" aria-label="Close"><i data-lucide="x"></i><span class="lbl">✕</span></button></h2>
+  <div class="row"><input id="spUrl" placeholder="Paste a Spotify or YouTube link" style="flex:1"><button id="spBtn" class="on">Load</button><button id="spClear" class="ib" type="button" title="Clear music" aria-label="Clear music"><i data-lucide="x"></i><span class="lbl">Clear music</span></button></div>
+  <div id="spBox"></div>
+  <p class="small">Works with Spotify playlists, albums and songs, and YouTube videos, playlists and live streams. Use Share → Copy link in either app. For full Spotify songs, log in to Spotify in this browser (otherwise 30-second previews). Closing this panel keeps the music playing.</p>
+</section>
+
+<section class="panel left" id="p-todo">
+  <h2>To-do <button data-close class="ib" type="button" title="Close" aria-label="Close"><i data-lucide="x"></i><span class="lbl">✕</span></button></h2>
+  <form class="row" id="todoForm"><input id="todoIn" placeholder="What are you working on?" style="flex:1"><button class="on">Add</button></form>
+  <ul id="todos"></ul>
+  <div class="row f"><button id="clearDone" type="button"><i data-lucide="list-checks"></i><span id="clearDoneTxt">Clear completed</span></button><button id="clearAll" type="button"><i data-lucide="trash-2"></i><span>Clear all</span></button></div>
+  <p class="small">Click a task to show it under the timer.</p>
+</section>
+
+<section class="panel left" id="p-notes">
+  <h2><span>Notes <span class="small" id="saved"></span></span><button data-close class="ib" type="button" title="Close" aria-label="Close"><i data-lucide="x"></i><span class="lbl">✕</span></button></h2>
+  <div class="tools" id="tools" role="toolbar" aria-label="Formatting">
+    <button data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+    <button data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i style="font-family:Georgia,serif">I</i></button>
+    <button data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+    <button data-cmd="strikeThrough" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+    <span class="sep"></span>
+    <button data-cmd="formatBlock" data-val="h2" title="Heading" aria-label="Heading">H1</button>
+    <button data-cmd="formatBlock" data-val="h3" title="Subheading" aria-label="Subheading">H2</button>
+    <span class="sep"></span>
+    <button data-cmd="insertUnorderedList" title="Bullet list" aria-label="Bullet list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+    <button data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10M4 4.5h1V8M4 8h2M4 13.5a1 1 0 0 1 2 0c0 1-2 1.5-2 2.5h2"/></svg></button>
+    <span class="sep"></span>
+    <button data-cmd="justifyLeft" title="Align left" aria-label="Align left"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+    <button data-cmd="justifyCenter" title="Align centre" aria-label="Align centre"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+    <button data-cmd="justifyRight" title="Align right" aria-label="Align right"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+    <span class="sep"></span>
+    <button data-cmd="removeFormat" title="Remove formatting" aria-label="Remove formatting"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-3 14M4 20L20 4"/></svg></button>
+  </div>
+  <div id="notes" class="editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes" data-placeholder="Jot down anything — it saves automatically."></div>
+  <div class="row f"><button id="copyNotes" class="ib" type="button" title="Copy notes" aria-label="Copy notes"><i data-lucide="copy"></i><span class="lbl">Copy notes</span></button><button id="clearNotes" class="ib" type="button" title="Clear notes" aria-label="Clear notes"><i data-lucide="eraser"></i><span class="lbl">Clear notes</span></button></div>
+</section>
+
+<section class="panel" id="p-wall">
+  <h2>Wallpaper <button data-close class="ib" type="button" title="Close" aria-label="Close"><i data-lucide="x"></i><span class="lbl">✕</span></button></h2>
+  <label class="upload"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg> Upload your own image
+    <input type="file" id="bgFile" accept="image/*" hidden></label>
+  <div class="swatches" id="swatches"></div>
+  <div class="row"><input id="bgUrl" placeholder="…or paste an image link" style="flex:1"><button id="bgUrlBtn">Use</button></div>
+  <label class="f small">Darken wallpaper <input type="range" id="dim" min="0" max="0.8" step="0.05" style="padding:0"></label>
+  <p class="small" id="bgMsg"></p>
+</section>
+
+<section class="panel" id="p-set">
+  <h2>Timer settings <button data-close class="ib" type="button" title="Close" aria-label="Close"><i data-lucide="x"></i><span class="lbl">✕</span></button></h2>
+  <div class="row">
+    <label class="small">Focus (min)<input type="number" id="mFocus" min="1" max="180"></label>
+    <label class="small">Short break<input type="number" id="mShort" min="1" max="60"></label>
+    <label class="small">Long break<input type="number" id="mLong" min="1" max="90"></label>
+  </div>
+  <label class="f row"><input type="checkbox" id="autoNext"> Start the next timer automatically</label>
+  <label class="f small">Alarm sound
+    <span class="row"><select id="soundSel" style="flex:1"></select><button id="testSound" class="ib" type="button" title="Play sound" aria-label="Play sound"><i data-lucide="play"></i><span class="lbl">Play sound</span></button></span></label>
+  <label class="f small">Alarm volume <input type="range" id="vol" min="0" max="1" step="0.05" style="padding:0"></label>
+  <div class="row f">
+    <label class="upload" style="flex:1;padding:10px"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg> Upload my own sound
+      <input type="file" id="soundFile" accept="audio/*" hidden></label>
+    <button id="clearSound" class="ib" type="button" title="Remove my sound" aria-label="Remove my sound" hidden><i data-lucide="trash-2"></i><span class="lbl">Remove my sound</span></button>
+  </div>
+  <p class="small" id="soundMsg">MP3 or WAV, under 1.5 MB.</p>
+</section>
+
+<!-- bottom bar -->
+<footer class="topbar">
+  <nav class="group" aria-label="Tools">
+    <button data-panel="p-todo" aria-label="To-do"><span class="tip">To-do</span>
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg></button>
+    <button data-panel="p-music" id="musicIcon" aria-label="Music"><span class="dot"></span><span class="tip">Music</span>
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+    <button data-panel="p-notes" aria-label="Notes"><span class="tip">Notes</span>
+      <svg viewBox="0 0 24 24"><path d="M21.17 6.81a2.82 2.82 0 0 0-3.99-3.99L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"/><path d="m15 5 4 4"/></svg></button>
+  </nav>
+  <nav class="group" aria-label="Settings">
+    <button data-panel="p-wall" aria-label="Wallpaper"><span class="tip">Wallpaper</span>
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg></button>
+    <button data-panel="p-set" aria-label="Timer settings"><span class="tip">Timer settings</span>
+      <svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button id="fsBtn" aria-label="Full screen"><span class="tip">Full screen</span>
+      <svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></button>
+  </nav>
+</footer>
+
+<!-- Lucide icons (https://lucide.dev) -->
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
