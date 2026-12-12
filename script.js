@@ -70,6 +70,19 @@ function playSound(name=soundName){
 }
 const chime=()=>playSound();
 
+// Short button sounds (separate from the alarm, with their own on/off switch).
+let clicks=load('clicks',true);
+function uiSound(kind){
+  if(!clicks)return;
+  const a=audio();if(!a)return;
+  const t=a.currentTime+.01, lv=.22;
+  if(kind==='start'){note(a,660,t,.09,'triangle',lv);note(a,990,t+.07,.14,'triangle',lv)}        // rising: go
+  else if(kind==='pause'){note(a,880,t,.09,'triangle',lv);note(a,587,t+.07,.14,'triangle',lv)}   // falling: stop
+  else if(kind==='skip'){note(a,784,t,.06,'triangle',lv);note(a,1047,t+.05,.06,'triangle',lv);note(a,1319,t+.1,.1,'triangle',lv)} // quick run up
+  else if(kind==='reset'){note(a,520,t,.08,'sine',lv*1.3)}                                       // single soft tap
+}
+function toggleTimer(){if(running){uiSound('pause');stop()}else{uiSound('start');start()}}
+
 function drawSoundList(){
   $('soundSel').innerHTML=Object.entries(SOUNDS).map(([k,s])=>`<option value="${k}">${s.label}</option>`).join('')
     +(customSound?'<option value="custom">My own sound</option>':'');
@@ -129,15 +142,24 @@ function finish(natural){
   if(auto)start();
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
-$('startBtn').onclick=()=>running?stop():start();
-$('resetBtn').onclick=()=>setMode(mode);
-$('skipBtn').onclick=()=>finish(false);
+$('startBtn').onclick=toggleTimer;
+$('resetBtn').onclick=()=>{uiSound('reset');setMode(mode)};
+$('skipBtn').onclick=()=>{uiSound('skip');finish(false)};
 ['mFocus','mShort','mLong'].forEach(id=>$(id).onchange=()=>{
   mins={focus:+$('mFocus').value||25,short:+$('mShort').value||5,long:+$('mLong').value||15};
   save('mins',mins);if(!running)setMode(mode);
 });
 $('autoNext').onchange=e=>{auto=e.target.checked;save('auto',auto)};
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();running?stop():start()}});
+$('btnSounds').checked=clicks;
+$('btnSounds').onchange=e=>{clicks=e.target.checked;save('clicks',clicks);uiSound('start')};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON|SELECT/.test(e.target.tagName)&&!e.target.isContentEditable){e.preventDefault();toggleTimer()}});
+
+// Warn before closing or reloading the tab while the timer is running (paused or stopped: no warning).
+window.addEventListener('beforeunload',e=>{
+  if(!running)return;
+  e.preventDefault();
+  e.returnValue='';   // older browsers need this line to show the warning
+});
 
 /* wallpaper */
 const presets=['linear-gradient(135deg,#0f2027,#203a43,#2c5364)','linear-gradient(135deg,#232526,#414345)',
